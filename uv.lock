@@ -1,0 +1,62 @@
+version = 1
+revision = 5
+requires-python = ">=3.14"
+
+[[package]]
+name = "customtkinter"
+version = "6.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "darkdetect" },
+    { name = "packaging" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c4/36/aee6ed9171a5a232da66a8b257752bd03d25b487c9d67ba367ad159bd976/customtkinter-6.0.0.tar.gz", hash = "sha256:c782df167bc64ab3fc3140286df06967ac2de4dcc97dd5958426fe9c1a98057b", size = 267195, upload-time = "2026-06-24T20:14:32.144Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b0/63/e2d3387432c5a94dec64031c86b5ba737216de7e7490abb55efd64dec054/customtkinter-6.0.0-py3-none-any.whl", hash = "sha256:704fcbf1d2fca06bd7881b0afacfae72aed9864c9b6de2870e632e55eb3a0456", size = 302166, upload-time = "2026-06-24T20:14:30.191Z" },
+]
+
+[[package]]
+name = "darkdetect"
+version = "0.8.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/45/77/7575be73bf12dee231d0c6e60ce7fb7a7be4fcd58823374fc59a6e48262e/darkdetect-0.8.0.tar.gz", hash = "sha256:b5428e1170263eb5dea44c25dc3895edd75e6f52300986353cd63533fe7df8b1", size = 7681, upload-time = "2022-12-16T14:14:42.113Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f2/f2/728f041460f1b9739b85ee23b45fa5a505962ea11fd85bdbe2a02b021373/darkdetect-0.8.0-py3-none-any.whl", hash = "sha256:a7509ccf517eaad92b31c214f593dbcf138ea8a43b2935406bbd565e15527a85", size = 8955, upload-time = "2022-12-16T14:14:40.92Z" },
+]
+
+[[package]]
+name = "ergon"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "customtkinter" },
+    { name = "xsel2" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "customtkinter", specifier = ">=6.0.0" },
+    { name = "xsel2", specifier = ">=0.8.3" },
+]
+
+[[package]]
+name = "packaging"
+version = "26.4"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/c3/75/ffb1dc0ed12352139fb4ca0e3fde4325a23e3d0f3f40efe89717bc4f557b/packaging-26.4.tar.gz", hash = "sha256:c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a", size = 355877, upload-time = "2026-11-23T21:44:11.152Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl", hash = "sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2", size = 140049, upload-time = "2026-11-23T21:44:09.531Z" },
+]
+
+[[package]]
+name = "xsel2"
+version = "0.8.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/83/0a/9c067ca27b845150407c6d009e9a5637dcfe8cceebb9cc3847a379fc02a6/xsel2-0.8.3.tar.gz", hash = "sha256:84929a66dca18b9f83c1c8b53dd910503771dd4268499a69b7c81b84a8a09a59", size = 1694601, upload-time = "2026-12-20T19:10:05.067Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/fa/3a/239ee7529dd450aefe0bfc2c534ee88bbf960bdba0e6bbac22670127e861/xsel2-0.8.3-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:321ccc26d8a0e523879ac0849c7353ca300297ade471434e772d88a7cc51d68e", size = 8934721, upload-time = "2026-12-20T19:09:26.43Z" },
+    { url = "https://files.pythonhosted.org/packages/93/cb/333eff6b6a7e8601a3d319ece20adb1e44cf98445ef04fe80a1fc8b1036e/xsel2-0.8.3-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:ab259ffe880231a80af03322e1d0c4dd8393b2db0082d9f2115bdff06e64c4d5", size = 8456102, upload-time = "2026-12-20T19:09:29.18Z" },
+    { url = "https://files.pythonhosted.org/packages/79/bc/d0dc4dd354faf8fd335b330c17f2672691962797b196ac9c19642c0b6e01/xsel2-0.8.3-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:fe2b938c704bff7b961d4e30819b5607b3d9a96d1005ed67bb6d1acc07810c44", size = 10759253, upload-time = "2026-12-20T19:09:31.98Z" },
+    { url = "https://files.pythonhosted.org/packages/2b/20/ca34453293dd49989268e7749628d3a0c06dbf4481e2d41d28cd11138e4b/xsel2-0.8.3-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:37ec328aab9fb481419a8e8529f37f123c678f137a6b192b73fb1dc93419677f", size = 11529647, upload-time = "2026-12-20T19:09:34.748Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/71/5c6cd0c869cc83c5353128a42ffaccc5806155469b941e30b3fb6df3a31d/xsel2-0.8.3-cp314-cp314-win_amd64.whl", hash = "sha256:7ec68f69de39b075c4dc39cf01fd59c24a58bc6c0a40105c2360caa47149dd30", size = 11509894, upload-time = "2026-12-20T19:09:37.66Z" },
+]
