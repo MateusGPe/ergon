@@ -3,6 +3,19 @@ revision = 5
 requires-python = ">=3.14"
 
 [[package]]
+name = "ctk-boost"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/09/59/76f5deecfd47f0f18f05ddc188e16c581c5b867182f8c15d0b625a8be0ff/ctk_boost-0.1.0.tar.gz", hash = "sha256:33227d51d376d9011731b5d25c4a16e5467f6fd9597af11463a6b7e9ef5988ab", size = 90376, upload-time = "2026-12-22T23:42:17.976Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7c/0b/8330dcda74fe8374ea83a87efbda50457d77b06e678cba293111bdde215a/ctk_boost-0.1.0-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:5508fbf497207467f00086631e50ef46a16d5aacd76fa25b193235f8f4f54bb6", size = 94956, upload-time = "2026-12-22T23:42:11.473Z" },
+    { url = "https://files.pythonhosted.org/packages/17/58/de42b3db96aeba008d976217ceda008fa94173944aa0f794c7dc96034705/ctk_boost-0.1.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:6d0f2afb9e6e37c9b8f0e0fd89232f706c3f4e8738208e3c480b1355e49c7c22", size = 90728, upload-time = "2026-12-22T23:42:12.55Z" },
+    { url = "https://files.pythonhosted.org/packages/b5/5a/601bb4c8ccef073cde3ca9e2e38c2f85c8418d1a6ceccced3d86919126df/ctk_boost-0.1.0-cp314-cp314-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:ba0ad783a059a7d0556e14c27cb249ebfcf2451c4e7a7a7288e5e397efcc9c3f", size = 109609, upload-time = "2026-12-22T23:42:13.736Z" },
+    { url = "https://files.pythonhosted.org/packages/d2/1d/5ea0651bfaf25723c09f2fe27c46db745ae6bbe21859800b03138c04b386/ctk_boost-0.1.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:0a033b95f235b5b429330382bce2496b48c659c3b18bc7b5f2ffab2f0ae88852", size = 118791, upload-time = "2026-12-22T23:42:15.094Z" },
+    { url = "https://files.pythonhosted.org/packages/10/a8/be31a80073269386a18a7271a61828f130758151ca687b9f83599399c502/ctk_boost-0.1.0-cp314-cp314-win_amd64.whl", hash = "sha256:1ec9a3376884dc529be2dc8cf5248e6b1755496db5920479e1367d9eb5ecfe3c", size = 1073980, upload-time = "2026-12-22T23:42:16.568Z" },
+]
+
+[[package]]
 name = "customtkinter"
 version = "6.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -29,12 +42,14 @@ name = "ergon"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "ctk-boost" },
     { name = "customtkinter" },
     { name = "xsel2" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "ctk-boost", specifier = ">=0.1.0" },
     { name = "customtkinter", specifier = ">=6.0.0" },
     { name = "xsel2", specifier = ">=0.8.3" },
 ]

@@ -5,6 +5,7 @@ description = "IDE desktop editor for xsel2 (scraperpy)"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "ctk-boost>=0.1.0",
     "customtkinter>=6.0.0",
     "xsel2>=0.8.3",
 ]
