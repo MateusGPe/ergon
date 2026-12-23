@@ -105,3 +105,10 @@ frontend/dist/
 
 # Local scratch files
 /untitled.dsl
+
+.vite/
+npm-debug.log*
+frontend/dist/
+
+# Local scratch files
+/untitled.dsl
