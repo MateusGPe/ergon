@@ -1,6 +1,5 @@
-"""Ergon IDE editor package."""
+"""Ergon IDE editor utilities (palettes and language detection)."""
 
-from ergon.editor.code_editor import CodeEditor
-from ergon.editor.highlighting import PALETTES, detect_lang, pick_mono_font
+from ergon.editor.highlighting import PALETTES, detect_lang
 
-__all__ = ["CodeEditor", "PALETTES", "detect_lang", "pick_mono_font"]
+__all__ = ["PALETTES", "detect_lang"]

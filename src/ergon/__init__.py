@@ -1,5 +1,5 @@
 """Ergon: Real-world desktop workbench for xsel2 (scraperpy)."""
 
-from ergon.app import ErgonApp
+from ergon.api import ApiBridge
 
-__all__ = ["ErgonApp"]
+__all__ = ["ApiBridge"]

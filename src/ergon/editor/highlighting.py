@@ -65,7 +65,7 @@ PALETTES: dict[str, dict[str, str]] = {
 _DSL_KEYWORDS = (
     r"\b(?:let|pipe|use|include|finalize|tee|branch|each|when_exists|"
     r"unless_exists|when_match|skip_if_exists|skip_if_empty|abort_if_exists|"
-    r"save|restore|as)\b"
+    r"as)\b"
 )
 _DSL_ATOMS = r"\b(?:true|false|null)\b"
 _DSL_TYPES = (
@@ -76,14 +76,14 @@ _DSL_TYPES = (
 
 _DSL_TOKEN_RE = re.compile(
     rf"""
-    (?P<comment>//[^\n]*|\#[^\n]*|/\*[\s\S]*?\*/)
+    (?P<comment>/\*[\s\S]*?\*/|//[^\n]*|\#[^\n]*)
     | (?P<string>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')
-    | (?P<operator>->|>>|\?\?|:=|\||\$|@)
     | (?P<keyword>{_DSL_KEYWORDS})
     | (?P<atom>{_DSL_ATOMS})
     | (?P<type>{_DSL_TYPES})
-    | (?P<function>[A-Za-z_][A-Za-z0-9_]*(?=\s*\())
-    | (?P<number>-?\d+(?:\.\d+)?)
+    | (?P<number>\b-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?\b)
+    | (?P<operator>->|>>|\?\?|:=|\||\$|@)
+    | (?P<function>\b[A-Za-z_][A-Za-z0-9_]*(?=\s*\())
     """,
     re.VERBOSE,
 )

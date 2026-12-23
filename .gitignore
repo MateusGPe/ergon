@@ -96,3 +96,12 @@ ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 .Trash-*
+
+# Frontend / Node
+node_modules/
+.vite/
+npm-debug.log*
+frontend/dist/
+
+# Local scratch files
+/untitled.dsl

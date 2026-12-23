@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ergon — xsel2 Workbench</title>
+    <script type="module" crossorigin src="./assets/index-Pmn_autO.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BFerlv8b.css">
+  </head>
+  <body>
+    <div id="app">
+      <!-- Top Toolbar -->
+      <header class="toolbar">
+        <div class="tb-group">
+          <button id="btn-toggle-sidebar" class="btn icon-btn" title="Toggle Explorer (Ctrl+B)">▤</button>
+          <button id="btn-toggle-bottom" class="btn icon-btn" title="Toggle Bottom Panel (Ctrl+J)">⬓</button>
+          <button id="btn-toggle-layout" class="btn sm-btn" title="Toggle 3-Col / 2-Col Layout">◫ 3-Col</button>
+          <select id="mode-select" class="select" title="Execution mode">
+            <option value="dsl">dsl</option>
+            <option value="css">css</option>
+            <option value="xpath">xpath</option>
+          </select>
+          <div id="scraper-wrap" class="tb-inline">
+            <span class="muted mono">-n</span>
+            <select id="scraper-select" class="select mono"></select>
+          </div>
+          <input id="selector-input" class="input mono hidden" type="text" placeholder="Enter CSS or XPath selector…" />
+        </div>
+        <div class="tb-spacer"></div>
+        <div class="tb-group">
+          <span id="run-status" class="status-pill muted">Ready</span>
+          <button id="btn-cmd-palette" class="btn sm-btn" title="Command Palette (Ctrl+Shift+P)">⌘</button>
+          <select id="autorun-select" class="select" title="Auto-run mode">
+            <option value="manual">Manual</option>
+            <option value="on_save">On Save</option>
+            <option value="live">Live</option>
+          </select>
+          <button id="btn-theme" class="btn sm-btn">Light</button>
+          <button id="btn-batch-tab" class="btn sm-btn bold">Batch</button>
+          <button id="btn-run" class="btn primary bold" title="Run Pipeline (Ctrl+Enter)">▶ Run</button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main id="workspace" class="workspace">
+        <!-- Sidebar Explorer -->
+        <aside id="sidebar" class="sidebar">
+          <div class="pane-header">
+            <span class="pane-title">EXPLORER</span>
+            <div class="pane-actions">
+              <button id="btn-exp-folder" class="icon-btn-flat" title="Open Workspace Folder">📁</button>
+              <button id="btn-exp-new" class="icon-btn-flat" title="New File">+</button>
+              <button id="btn-exp-refresh" class="icon-btn-flat" title="Refresh">↻</button>
+            </div>
+          </div>
+          <div id="exp-ws-name" class="exp-ws-name muted">No folder open</div>
+          <div class="exp-filter-wrap">
+            <input id="exp-filter" class="input sm" type="text" placeholder="Filter files…" />
+          </div>
+          <div id="exp-tree" class="exp-tree"></div>
+          <div class="exp-footer">
+            <button id="btn-exp-open-footer" class="btn full">Open Folder…</button>
+          </div>
+        </aside>
+
+        <div id="split-sidebar" class="splitter splitter-v" data-split="sidebar"></div>
+
+        <!-- Right area: Editors/Welcome + Bottom Drawer -->
+        <section id="main-col" class="main-col">
+          <div id="top-host" class="top-host">
+            <!-- Welcome View -->
+            <div id="welcome-view" class="welcome hidden">
+              <div class="welcome-card">
+                <h1>Ergon</h1>
+                <p class="muted">xsel2 / scraperpy workbench — open a folder to iterate on real HTML and run batch extractions</p>
+                <div class="welcome-actions">
+                  <button id="btn-wel-folder" class="btn primary bold">Open Folder…</button>
+                  <button id="btn-wel-file" class="btn">Open File…</button>
+                  <button id="btn-wel-blank" class="btn">New Blank Tabs</button>
+                </div>
+                <hr class="sep" />
+                <div class="welcome-cols">
+                  <div>
+                    <div class="section-label">RECENT WORKSPACES</div>
+                    <div id="wel-workspaces" class="recent-list"></div>
+                  </div>
+                  <div>
+                    <div class="section-label">RECENT FILES</div>
+                    <div id="wel-files" class="recent-list"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Editor Panes -->
+            <div id="editor-row" class="editor-row">
+              <!-- Source Group -->
+              <div id="source-pane" class="editor-pane">
+                <div class="tab-bar">
+                  <span class="pane-tag">SOURCE</span>
+                  <div id="source-tabs" class="tabs-strip"></div>
+                  <button id="btn-new-source-tab" class="icon-btn-flat" title="New Source Tab">+</button>
+                </div>
+                <div class="sub-bar">
+                  <div class="sub-left">
+                    <button id="btn-prev-sample" class="btn xs" disabled title="Previous Sample (Alt+Left)">◀</button>
+                    <span id="sample-count" class="mono muted xs">0 / 0</span>
+                    <button id="btn-next-sample" class="btn xs" disabled title="Next Sample (Alt+Right)">▶</button>
+                    <button id="btn-format-html" class="btn xs">Pretty</button>
+                    <button id="btn-open-browser" class="btn xs">Browser</button>
+                  </div>
+                  <div class="sub-right">
+                    <button id="btn-hl-badge" class="badge-btn hidden"></button>
+                    <span id="dom-stats" class="mono muted xs">0 B</span>
+                  </div>
+                </div>
+                <div id="source-editor-host" class="editor-host"></div>
+              </div>
+
+              <div id="split-ed-1" class="splitter splitter-v" data-split="ed1"></div>
+
+              <!-- DSL Group -->
+              <div id="dsl-pane" class="editor-pane">
+                <div class="tab-bar">
+                  <span class="pane-tag">DSL</span>
+                  <div id="dsl-tabs" class="tabs-strip"></div>
+                  <button id="btn-new-dsl-tab" class="icon-btn-flat" title="New DSL Tab">+</button>
+                </div>
+                <div class="sub-bar">
+                  <div class="sub-left">
+                    <div class="segmented">
+                      <button id="btn-dsl-code" class="seg active">Code</button>
+                      <button id="btn-dsl-visual" class="seg">Visual</button>
+                    </div>
+                  </div>
+                  <div class="sub-right">
+                    <span id="visual-hint" class="muted xs"></span>
+                  </div>
+                </div>
+                <div id="dsl-editor-host" class="editor-host"></div>
+                <div id="visual-dsl-host" class="visual-host hidden"></div>
+              </div>
+
+              <div id="split-output" class="splitter splitter-v" data-split="output"></div>
+
+              <!-- Right Output Pane (3-Col mode) -->
+              <div id="right-output-pane" class="editor-pane output-pane">
+                <div class="sub-bar output-bar">
+                  <span id="right-out-summary" class="muted xs truncate">Run a pipeline (Ctrl+Enter) to view output</span>
+                  <div class="sub-right">
+                    <label class="check-inline xs"><input id="right-out-compact" type="checkbox" /> Compact</label>
+                    <button id="btn-right-out-copy" class="btn xs">Copy</button>
+                    <button id="btn-right-out-save" class="btn xs">Save…</button>
+                  </div>
+                </div>
+                <div id="right-output-host" class="editor-host"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="split-bottom" class="splitter splitter-h" data-split="bottom"></div>
+
+          <!-- Bottom Workbench Drawer -->
+          <div id="bottom-drawer" class="bottom-drawer">
+            <div class="bottom-tab-bar">
+              <div id="bottom-tabs" class="bottom-tabs"></div>
+              <div class="more-tools-wrap">
+                <button id="btn-more-tools" class="btn xs bold">More Tools ▾</button>
+                <div id="more-tools-menu" class="dropdown-menu hidden"></div>
+              </div>
+              <div class="tb-spacer"></div>
+              <button id="btn-close-bottom" class="icon-btn-flat" title="Hide Bottom Panel">✕</button>
+            </div>
+            <div id="bottom-panels" class="bottom-panels">
+              <!-- Bottom Output -->
+              <div id="panel-output" class="wb-panel hidden">
+                <div class="sub-bar output-bar">
+                  <span id="bot-out-summary" class="muted xs truncate">Run a pipeline (Ctrl+Enter) to view output</span>
+                  <div class="sub-right">
+                    <label class="check-inline xs"><input id="bot-out-compact" type="checkbox" /> Compact</label>
+                    <button id="btn-bot-out-copy" class="btn xs">Copy</button>
+                    <button id="btn-bot-out-save" class="btn xs">Save…</button>
+                  </div>
+                </div>
+                <div id="bot-output-host" class="editor-host"></div>
+              </div>
+
+              <!-- Batch Runner -->
+              <div id="panel-batch" class="wb-panel">
+                <div class="batch-bar">
+                  <span id="batch-folder-lbl" class="mono bold xs truncate">No folder</span>
+                  <button id="btn-batch-folder" class="btn xs">Folder…</button>
+                  <button id="btn-batch-use-ws" class="btn xs ghost hidden">Use Workspace</button>
+                  <label class="inline-lbl">Glob <input id="batch-glob" class="input xs w-glob" type="text" /></label>
+                  <label class="check-inline xs"><input id="batch-recursive" type="checkbox" checked /> Recursive</label>
+                  <label class="inline-lbl">Exclude <input id="batch-exclude" class="input xs w-sm" type="text" placeholder="tmp_*, *.bak" /></label>
+                  <label class="inline-lbl">Threads <input id="batch-threads" class="input xs w-xs" type="number" min="1" max="32" value="4" /></label>
+                  <span id="batch-match-count" class="muted bold xs">0 files</span>
+                  <div class="tb-spacer"></div>
+                  <div class="export-wrap">
+                    <button id="btn-batch-export" class="btn xs" disabled>Export ▾</button>
+                    <div id="batch-export-menu" class="dropdown-menu align-right hidden"></div>
+                  </div>
+                  <button id="btn-batch-cancel" class="btn xs" disabled>Cancel</button>
+                  <button id="btn-batch-run" class="btn xs primary bold">▶ Run Batch</button>
+                </div>
+                <div class="batch-filter-bar">
+                  <div id="batch-pills" class="pill-group">
+                    <button class="pill active" data-filter="all">All (0)</button>
+                    <button class="pill" data-filter="ok">OK (0)</button>
+                    <button class="pill" data-filter="empty">Empty (0)</button>
+                    <button class="pill" data-filter="failed">Failed (0)</button>
+                  </div>
+                  <input id="batch-search" class="input xs w-md" type="text" placeholder="Search filename…" />
+                  <span id="batch-status" class="muted xs">Ready</span>
+                  <div class="progress-wrap"><div id="batch-progress-bar" class="progress-bar"></div></div>
+                </div>
+                <div id="batch-coverage" class="batch-coverage muted xs">Coverage: —</div>
+                <div class="batch-table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th style="width:72px">Status</th>
+                        <th style="width:240px">File</th>
+                        <th style="width:76px;text-align:right">Time</th>
+                        <th>Preview / Error</th>
+                      </tr>
+                    </thead>
+                    <tbody id="batch-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Problems -->
+              <div id="panel-problems" class="wb-panel hidden">
+                <div class="sub-bar"><span id="problems-title" class="muted bold xs">Problems (0)</span></div>
+                <div id="problems-body" class="scroll-body"></div>
+              </div>
+
+              <!-- Metrics -->
+              <div id="panel-metrics" class="wb-panel hidden">
+                <div class="sub-bar">
+                  <span id="metrics-title" class="muted bold xs">Extraction Metrics</span>
+                  <button id="btn-metrics-copy" class="btn xs">Copy JSON</button>
+                </div>
+                <div id="metrics-body" class="scroll-body metrics-grid"></div>
+              </div>
+
+              <!-- QuickJS -->
+              <div id="panel-quickjs" class="wb-panel hidden">
+                <div class="sub-tabs" id="qjs-subtabs">
+                  <button class="sub-tab active" data-qtab="cfg">Config & Limits</button>
+                  <button class="sub-tab" data-qtab="mocks">Mocks & Spies</button>
+                  <button class="sub-tab" data-qtab="dbg">Debug Report</button>
+                  <button class="sub-tab" data-qtab="needed">Needed Mocks</button>
+                  <button class="sub-tab" data-qtab="shim">Shim State</button>
+                </div>
+                <div id="qjs-cfg" class="qjs-view scroll-body"></div>
+                <div id="qjs-mocks" class="qjs-view hidden"></div>
+                <div id="qjs-dbg" class="qjs-view editor-host hidden"></div>
+                <div id="qjs-needed" class="qjs-view scroll-body hidden"></div>
+                <div id="qjs-shim" class="qjs-view editor-host hidden"></div>
+              </div>
+
+              <!-- Step Trace -->
+              <div id="panel-trace" class="wb-panel hidden"></div>
+
+              <!-- Query -->
+              <div id="panel-query" class="wb-panel hidden">
+                <div class="sub-bar">
+                  <div class="sub-left">
+                    <label class="inline-lbl">Engine
+                      <select id="query-mode" class="select xs">
+                        <option value="jmespath">jmespath</option>
+                        <option value="jsonpath">jsonpath</option>
+                        <option value="json_schema">json_schema</option>
+                        <option value="aho">aho</option>
+                        <option value="parse_js">parse_js</option>
+                      </select>
+                    </label>
+                    <label class="inline-lbl">Input
+                      <select id="query-target" class="select xs">
+                        <option value="output">output</option>
+                        <option value="source">source</option>
+                      </select>
+                    </label>
+                  </div>
+                  <button id="btn-query-eval" class="btn xs primary bold">Evaluate</button>
+                </div>
+                <div class="split-2">
+                  <div id="query-expr-host" class="editor-host"></div>
+                  <div id="query-res-host" class="editor-host"></div>
+                </div>
+              </div>
+
+              <!-- WARC -->
+              <div id="panel-warc" class="wb-panel hidden"></div>
+
+              <!-- Eidos -->
+              <div id="panel-eidos" class="wb-panel hidden"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Status Bar -->
+      <footer class="status-bar">
+        <span id="status-cursor" class="mono">Ln 1, Col 1</span>
+        <span id="status-file" class="muted truncate"></span>
+        <div class="tb-spacer"></div>
+        <span id="status-features" class="muted"></span>
+      </footer>
+    </div>
+
+    <!-- Command Palette Modal -->
+    <div id="cmd-palette-modal" class="modal-backdrop hidden">
+      <div class="modal palette-modal">
+        <input id="cmd-palette-input" class="input lg" type="text" placeholder="Type a command…" />
+        <div id="cmd-palette-list" class="palette-list"></div>
+      </div>
+    </div>
+
+    <!-- Step Picker Modal (Visual DSL) -->
+    <div id="step-picker-modal" class="modal-backdrop hidden">
+      <div class="modal picker-modal">
+        <div class="picker-head">
+          <input id="picker-search" class="input" type="text" placeholder="Search steps, aliases, or descriptions…" />
+          <select id="picker-cat" class="select"></select>
+        </div>
+        <div id="picker-results" class="picker-results"></div>
+      </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div id="context-menu" class="dropdown-menu fixed hidden"></div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+  </body>
+</html>
