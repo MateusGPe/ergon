@@ -161,6 +161,79 @@ html, body {
   font-size: 10px;
 }
 
+/* Menu Bar */
+.menubar {
+  height: 26px;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  gap: 2px;
+  flex-shrink: 0;
+  user-select: none;
+  position: relative;
+  z-index: 40;
+}
+.mb-root {
+  position: relative;
+}
+.mb-trigger {
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  line-height: 1.4;
+}
+.mb-trigger:hover,
+.mb-root.open .mb-trigger {
+  background: var(--btn-hover);
+}
+.mb-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 2px;
+  min-width: 220px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px;
+  box-shadow: var(--shadow);
+  z-index: 50;
+}
+.mb-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  text-align: left;
+  white-space: nowrap;
+}
+.mb-item:hover {
+  background: var(--accent);
+  color: #fff;
+}
+.mb-item:hover .mb-shortcut {
+  color: rgba(255, 255, 255, 0.85);
+}
+.mb-shortcut {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
 /* Toolbar */
 .toolbar {
   height: 42px;

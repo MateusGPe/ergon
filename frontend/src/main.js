@@ -1226,6 +1226,143 @@ function setupSplitters() {
   });
 }
 
+// ---------------------------------------------------------------- Menu Bar
+
+let openMenuEl = null;
+
+function closeMenuBar() {
+  if (openMenuEl) {
+    openMenuEl.classList.remove("open");
+    openMenuEl.querySelector(".mb-dropdown")?.classList.add("hidden");
+    openMenuEl = null;
+  }
+}
+
+function initMenuBar() {
+  const bar = $("menubar");
+  if (!bar) return;
+
+  const menus = [
+    {
+      label: "File",
+      items: [
+        ["New DSL Tab", () => { hideWelcome(); newTab("dsl"); }, "Ctrl+N"],
+        ["New Source Tab", () => { hideWelcome(); newTab("source"); }, ""],
+        null,
+        ["Open File…", openFileDialog, "Ctrl+O"],
+        ["Open Folder…", openFolderDialog, "Ctrl+Shift+O"],
+        null,
+        ["Save", () => saveActiveTab(), "Ctrl+S"],
+        ["Save As…", () => saveActiveTab(activeGroupName(), true), "Ctrl+Shift+S"],
+        ["Save All", saveAllTabs, ""],
+        null,
+        ["Close Active Tab", () => closeTab(activeGroupName()), "Ctrl+W"],
+      ],
+    },
+    {
+      label: "Edit",
+      items: [
+        ["Find / Replace", () => groups[activeGroupName()].editor.openFind(), "Ctrl+F"],
+        null,
+        ["Format HTML (Pretty)", () => formatSourceHtml(false), ""],
+        ["Minify HTML", () => formatSourceHtml(true), ""],
+        ["Open Source in Browser", openSourceInBrowser, ""],
+      ],
+    },
+    {
+      label: "View",
+      items: [
+        ["Toggle Explorer", toggleSidebar, "Ctrl+B"],
+        ["Toggle Bottom Panel", toggleBottom, "Ctrl+J"],
+        ["Toggle Layout (3-Col / 2-Col)", () => applyLayoutMode(layoutMode === "three_col" ? "bottom_output" : "three_col"), ""],
+        null,
+        ["Toggle Dark / Light Theme", toggleTheme, ""],
+        ["Toggle DSL Code / Visual", () => setDslViewMode(dslViewMode === "visual" ? "code" : "visual"), ""],
+        null,
+        ["Command Palette…", openCommandPalette, "Ctrl+Shift+P"],
+      ],
+    },
+    {
+      label: "Run",
+      items: [
+        ["Run Pipeline", runPipeline, "Ctrl+Enter"],
+        ["Run Batch on Workspace", () => { showBottomTab("batch"); runBatch(); }, ""],
+        null,
+        ["Previous Sample HTML", () => stepSample(-1), "Alt+Left"],
+        ["Next Sample HTML", () => stepSample(1), "Alt+Right"],
+        null,
+        ["Copy as Python (scraperpy)", copyAsPython, ""],
+      ],
+    },
+    {
+      label: "Tools",
+      items: [
+        ...PRIMARY_TABS.map(([id, lbl]) => [lbl, () => showBottomTab(id), ""]),
+        null,
+        ...SECONDARY_TABS.map(([id, lbl]) => [lbl, () => openSecondaryPanel(id), ""]),
+      ],
+    },
+  ];
+
+  bar.innerHTML = "";
+  for (const menu of menus) {
+    const root = document.createElement("div");
+    root.className = "mb-root";
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "mb-trigger";
+    trigger.setAttribute("role", "menuitem");
+    trigger.textContent = menu.label;
+
+    const dropdown = document.createElement("div");
+    dropdown.className = "mb-dropdown hidden";
+    dropdown.setAttribute("role", "menu");
+
+    for (const item of menu.items) {
+      if (!item) {
+        const sep = document.createElement("div");
+        sep.className = "menu-sep";
+        dropdown.appendChild(sep);
+        continue;
+      }
+      const [label, action, shortcut] = item;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mb-item";
+      btn.setAttribute("role", "menuitem");
+      btn.innerHTML = `<span>${esc(label)}</span>${shortcut ? `<span class="mb-shortcut">${esc(shortcut)}</span>` : ""}`;
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        closeMenuBar();
+        action();
+      };
+      dropdown.appendChild(btn);
+    }
+
+    const openThis = () => {
+      if (openMenuEl === root) return;
+      closeMenuBar();
+      root.classList.add("open");
+      dropdown.classList.remove("hidden");
+      openMenuEl = root;
+    };
+
+    trigger.onclick = (e) => {
+      e.stopPropagation();
+      if (openMenuEl === root) closeMenuBar();
+      else openThis();
+    };
+    trigger.onmouseenter = () => {
+      if (openMenuEl && openMenuEl !== root) openThis();
+    };
+
+    root.appendChild(trigger);
+    root.appendChild(dropdown);
+    bar.appendChild(root);
+  }
+}
+
 // ---------------------------------------------------------------- Command Palette
 
 function openCommandPalette() {
@@ -1487,6 +1624,7 @@ async function boot() {
 }
 
 function bindEvents() {
+  initMenuBar();
   $("btn-toggle-sidebar").onclick = toggleSidebar;
   $("btn-toggle-bottom").onclick = toggleBottom;
   $("btn-close-bottom").onclick = toggleBottom;
@@ -1627,6 +1765,7 @@ function bindEvents() {
 
   // Global clicks dismiss menus
   document.addEventListener("click", () => {
+    closeMenuBar();
     $("context-menu").classList.add("hidden");
     $("more-tools-menu").classList.add("hidden");
     $("batch-export-menu").classList.add("hidden");
@@ -1634,6 +1773,10 @@ function bindEvents() {
 
   // Global shortcuts
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && openMenuEl) {
+      closeMenuBar();
+      return;
+    }
     const mod = e.ctrlKey || e.metaKey;
     if (mod && e.key === "Enter") { e.preventDefault(); runPipeline(); }
     else if (mod && e.shiftKey && e.key.toLowerCase() === "p") { e.preventDefault(); openCommandPalette(); }
