@@ -60,7 +60,7 @@ def main() -> None:
             api.save_state({"window_geometry": f"{window.width}x{window.height}"})
         except Exception:
             pass
-        return True
+        return api.handle_close_request()
 
     window.events.closing += _on_closing
     webview.start(gui="qt", debug=args.debug)

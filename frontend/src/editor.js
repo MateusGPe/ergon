@@ -270,6 +270,13 @@ export class CodeEditor {
     this._themeComp = new Compartment();
     this._roComp = new Compartment();
     this._acComp = new Compartment();
+    this._fontComp = new Compartment();
+    this._tabComp = new Compartment();
+    this._wrapComp = new Compartment();
+
+    const fontSize = Math.max(9, Math.min(28, Number(opts.fontSize) || 13));
+    const tabSize = Math.max(1, Math.min(8, Number(opts.tabSize) || 2));
+    const wordWrap = Boolean(opts.wordWrap);
 
     const customKeys = [
       {
@@ -310,6 +317,9 @@ export class CodeEditor {
         this._acComp.of(
           this.lang === "dsl" ? autocompletion({ override: [dslCompletionSource] }) : []
         ),
+        this._fontComp.of(EditorView.theme({ "&": { fontSize: `${fontSize}px` } })),
+        this._tabComp.of(EditorState.tabSize.of(tabSize)),
+        this._wrapComp.of(wordWrap ? EditorView.lineWrapping : []),
         keymap.of([
           ...customKeys,
           ...closeBracketsKeymap,
@@ -380,6 +390,24 @@ export class CodeEditor {
         buildThemeAndHighlight(themeName, this.palettes[themeName])
       ),
     });
+  }
+
+  applyPreferences({ fontSize, tabSize, wordWrap } = {}) {
+    const effects = [];
+    if (fontSize !== undefined) {
+      const fs = Math.max(9, Math.min(28, Number(fontSize) || 13));
+      effects.push(this._fontComp.reconfigure(EditorView.theme({ "&": { fontSize: `${fs}px` } })));
+    }
+    if (tabSize !== undefined) {
+      const ts = Math.max(1, Math.min(8, Number(tabSize) || 2));
+      effects.push(this._tabComp.reconfigure(EditorState.tabSize.of(ts)));
+    }
+    if (wordWrap !== undefined) {
+      effects.push(this._wrapComp.reconfigure(wordWrap ? EditorView.lineWrapping : []));
+    }
+    if (effects.length) {
+      this.view.dispatch({ effects });
+    }
   }
 
   setForceHighlight(forced) {

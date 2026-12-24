@@ -39,6 +39,13 @@ class AppState:
     batch_glob: str = "*.html, *.htm, *.xhtml, *.xml"
     batch_recursive: bool = True
     batch_exclude: str = ""
+    batch_threads: int = 4
+    source_pane_ratio: float = 0.0
+    expanded_dirs: list[str] = field(default_factory=list)
+    editor_font_size: int = 13
+    editor_tab_size: int = 2
+    editor_word_wrap: bool = False
+    live_run_debounce_ms: int = 400
     open_secondary_panels: list[str] = field(default_factory=list)
     run_config: RunConfig = field(default_factory=RunConfig)
     eidos_context_json: str = ""
@@ -80,6 +87,13 @@ class AppState:
             "batch_glob": self.batch_glob,
             "batch_recursive": self.batch_recursive,
             "batch_exclude": self.batch_exclude,
+            "batch_threads": self.batch_threads,
+            "source_pane_ratio": self.source_pane_ratio,
+            "expanded_dirs": self.expanded_dirs,
+            "editor_font_size": self.editor_font_size,
+            "editor_tab_size": self.editor_tab_size,
+            "editor_word_wrap": self.editor_word_wrap,
+            "live_run_debounce_ms": self.live_run_debounce_ms,
             "open_secondary_panels": self.open_secondary_panels,
             "run_config": self.run_config.to_dict(),
             "js_mocks": [m.to_dict() for m in self.run_config.js_mocks],
@@ -124,6 +138,15 @@ class AppState:
             batch_glob=str(data.get("batch_glob", "*.html, *.htm, *.xhtml, *.xml")),
             batch_recursive=bool(data.get("batch_recursive", True)),
             batch_exclude=str(data.get("batch_exclude", "")),
+            batch_threads=max(1, min(32, int(data.get("batch_threads", 4)))),
+            source_pane_ratio=max(0.0, min(0.85, float(data.get("source_pane_ratio", 0.0)))),
+            expanded_dirs=[
+                str(p) for p in data.get("expanded_dirs", []) if isinstance(p, str)
+            ],
+            editor_font_size=max(9, min(28, int(data.get("editor_font_size", 13)))),
+            editor_tab_size=max(1, min(8, int(data.get("editor_tab_size", 2)))),
+            editor_word_wrap=bool(data.get("editor_word_wrap", False)),
+            live_run_debounce_ms=max(100, min(3000, int(data.get("live_run_debounce_ms", 400)))),
             open_secondary_panels=[
                 str(p) for p in data.get("open_secondary_panels", []) if isinstance(p, str)
             ],

@@ -31,6 +31,7 @@
         <div class="tb-group">
           <span id="run-status" class="status-pill muted">Ready</span>
           <button id="btn-cmd-palette" class="btn sm-btn" title="Command Palette (Ctrl+Shift+P)">⌘</button>
+          <button id="btn-settings" class="btn sm-btn" title="Settings / Preferences (Ctrl+,)">⚙</button>
           <select id="autorun-select" class="select" title="Auto-run mode">
             <option value="manual">Manual</option>
             <option value="on_save">On Save</option>
@@ -332,11 +333,109 @@
       </div>
     </div>
 
+    <!-- Generic Confirm / Prompt / Unsaved Changes Modal -->
+    <div id="dialog-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <div class="modal dialog-modal">
+        <div class="modal-header">
+          <h2 id="dialog-title" class="modal-title"></h2>
+        </div>
+        <div id="dialog-body" class="dialog-body"></div>
+        <div id="dialog-actions" class="dialog-actions"></div>
+      </div>
+    </div>
+
+    <!-- Settings / Preferences Modal -->
+    <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal settings-modal">
+        <div class="modal-header">
+          <h2 id="settings-title" class="modal-title">Settings &amp; Preferences</h2>
+          <button id="btn-settings-close" type="button" class="icon-btn-flat" title="Close">✕</button>
+        </div>
+        <div class="settings-body scroll-body">
+          <div class="settings-section">
+            <div class="section-label">EDITOR</div>
+            <label class="settings-row">
+              <span>Font size (px)</span>
+              <input id="set-font-size" class="input xs w-xs" type="number" min="9" max="28" />
+            </label>
+            <label class="settings-row">
+              <span>Tab size (spaces)</span>
+              <input id="set-tab-size" class="input xs w-xs" type="number" min="1" max="8" />
+            </label>
+            <label class="settings-row">
+              <span>Word wrap</span>
+              <input id="set-word-wrap" type="checkbox" />
+            </label>
+            <label class="settings-row">
+              <span>Live-run debounce (ms)</span>
+              <input id="set-live-debounce" class="input xs w-sm" type="number" min="100" max="3000" step="50" />
+            </label>
+          </div>
+          <div class="settings-section">
+            <div class="section-label">RUN &amp; BATCH DEFAULTS</div>
+            <label class="settings-row">
+              <span>Auto-run mode</span>
+              <select id="set-autorun" class="select xs">
+                <option value="manual">Manual</option>
+                <option value="on_save">On Save</option>
+                <option value="live">Live</option>
+              </select>
+            </label>
+            <label class="settings-row">
+              <span>Default batch threads</span>
+              <input id="set-batch-threads" class="input xs w-xs" type="number" min="1" max="32" />
+            </label>
+            <label class="settings-row">
+              <span>Default glob pattern</span>
+              <input id="set-batch-glob" class="input xs w-lg" type="text" />
+            </label>
+            <label class="settings-row">
+              <span>Default exclude pattern</span>
+              <input id="set-batch-exclude" class="input xs w-lg" type="text" placeholder="tmp_*, *.bak" />
+            </label>
+            <label class="settings-row">
+              <span>Compact JSON output</span>
+              <input id="set-compact-json" type="checkbox" />
+            </label>
+          </div>
+          <div class="settings-section">
+            <div class="section-label">APPEARANCE</div>
+            <label class="settings-row">
+              <span>Theme</span>
+              <select id="set-theme" class="select xs">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+              </select>
+            </label>
+            <label class="settings-row">
+              <span>Default layout</span>
+              <select id="set-layout" class="select xs">
+                <option value="three_col">3-Column (Output Right)</option>
+                <option value="bottom_output">2-Column (Output Bottom)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="dialog-actions">
+          <button id="btn-settings-cancel" type="button" class="btn">Cancel</button>
+          <button id="btn-settings-save" type="button" class="btn primary bold">Save Preferences</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drag & Drop Overlay -->
+    <div id="drop-overlay" class="drop-overlay hidden">
+      <div class="drop-card">
+        <div class="drop-title">Drop file to open</div>
+        <div class="muted xs">.dsl → DSL pane · .warc/.wacz → WARC tool · others → Source pane</div>
+      </div>
+    </div>
+
     <!-- Context Menu -->
     <div id="context-menu" class="dropdown-menu fixed hidden"></div>
 
-    <!-- Toast -->
-    <div id="toast" class="toast hidden"></div>
+    <!-- Stacked Toasts -->
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
     <script type="module" src="/src/main.js"></script>
   </body>
