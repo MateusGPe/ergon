@@ -112,3 +112,4 @@ frontend/dist/
 
 # Local scratch files
 /untitled.dsl
+vendor/

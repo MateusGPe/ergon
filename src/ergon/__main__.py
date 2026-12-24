@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
 import webview
@@ -11,6 +12,8 @@ from ergon.api import ApiBridge
 
 
 def _resolve_web_index() -> Path:
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        return Path(sys._MEIPASS) / "ergon" / "web" / "index.html"
     return Path(__file__).resolve().parent / "web" / "index.html"
 
 
@@ -60,7 +63,7 @@ def main() -> None:
         return True
 
     window.events.closing += _on_closing
-    webview.start(debug=args.debug)
+    webview.start(gui="qt", debug=args.debug)
 
 
 if __name__ == "__main__":

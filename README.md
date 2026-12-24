@@ -37,3 +37,12 @@ npm run build
 ```bash
 uv run python -m unittest discover -s tests -v
 ```
+
+## Standalone Build (PyInstaller)
+
+Builds a self-contained `onedir` bundle in `dist/ergon/` (using the `PyQt6` WebEngine backend):
+
+```bash
+uv run pyinstaller --noconfirm ergon.spec
+./dist/ergon/ergon
+```

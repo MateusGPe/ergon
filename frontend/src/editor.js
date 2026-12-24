@@ -399,6 +399,19 @@ export class CodeEditor {
     openSearchPanel(this.view);
   }
 
+  gotoLine(lineNum, colNum = 1) {
+    const doc = this.view.state.doc;
+    const clampedLine = Math.max(1, Math.min(Number(lineNum) || 1, doc.lines));
+    const line = doc.line(clampedLine);
+    const colOffset = Math.max(0, Math.min((Number(colNum) || 1) - 1, line.length));
+    const pos = line.from + colOffset;
+    this.view.dispatch({
+      selection: { anchor: pos },
+      scrollIntoView: true,
+    });
+    this.view.focus();
+  }
+
   focus() {
     this.view.focus();
   }

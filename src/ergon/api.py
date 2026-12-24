@@ -10,15 +10,19 @@ from typing import Any
 
 import scraperpy as sp
 
+from ergon.api_helpers import (
+    batch_item_to_dict,
+    config_from_dict,
+    engine_result_to_dict,
+    parse_geometry,
+    try_call,
+)
 from ergon.cli_sync import extract_scrapers
 from ergon.codegen import dsl_to_python_snippet
 from ergon.dsl_catalog import get_catalog
 from ergon.editor.highlighting import PALETTES, detect_lang
 from ergon.engine import (
     BatchItemResult,
-    EngineResult,
-    JsMockEntry,
-    RunConfig,
     classify_batch_item,
     compute_field_coverage,
     discover_folder_files,
@@ -52,61 +56,6 @@ from ergon.workspace_service import (
     rename_entry,
     write_text_file,
 )
-
-
-def _engine_result_to_dict(result: EngineResult, *, compact: bool = False) -> dict[str, Any]:
-    return {
-        "ok": result.ok,
-        "output_data": result.output_data,
-        "output_text": format_json(result.output_data, compact=compact) if result.ok else (result.error_message or result.output_text),
-        "elapsed_ms": result.elapsed_ms,
-        "metrics": dict(result.metrics),
-        "errors": list(result.errors),
-        "js_debug_report": result.js_debug_report,
-        "js_needed_mocks": list(result.js_needed_mocks),
-        "js_shim_state": result.js_shim_state,
-        "scraper_names": list(result.scraper_names),
-        "error_message": result.error_message,
-        "summary_label": result.summary_label,
-    }
-
-
-def _batch_item_to_dict(item: BatchItemResult) -> dict[str, Any]:
-    status = classify_batch_item(item)
-    preview = item.error if not item.ok else format_json(item.data, compact=True)[:220]
-    return {
-        "path": item.path,
-        "name": Path(item.path).name,
-        "ok": item.ok,
-        "status": status,
-        "data": item.data,
-        "error": item.error,
-        "elapsed_ms": item.elapsed_ms,
-        "preview": preview,
-    }
-
-
-def _config_from_dict(data: dict[str, Any] | None, fallback: RunConfig) -> RunConfig:
-    if not isinstance(data, dict):
-        return fallback
-    raw_mocks = data.get("js_mocks")
-    if isinstance(raw_mocks, list):
-        mocks = [JsMockEntry.from_dict(m) for m in raw_mocks if isinstance(m, dict)]
-    else:
-        mocks = list(fallback.js_mocks)
-    return RunConfig.from_dict(data, mocks=mocks)
-
-
-def _parse_geometry(geometry: str) -> tuple[int, int]:
-    try:
-        size_part = geometry.split("+", 1)[0].split("-", 1)[0]
-        w_str, h_str = size_part.lower().split("x", 1)
-        w, h = int(w_str), int(h_str)
-        if w >= 600 and h >= 400:
-            return w, h
-    except Exception:
-        pass
-    return 1520, 920
 
 
 class ApiBridge:
@@ -178,7 +127,7 @@ class ApiBridge:
         return {"ok": True}
 
     def get_window_size(self) -> tuple[int, int]:
-        return _parse_geometry(self._state.window_geometry)
+        return parse_geometry(self._state.window_geometry)
 
     def get_theme(self) -> str:
         return self._state.theme
@@ -297,32 +246,16 @@ class ApiBridge:
         }
 
     def create_file(self, parent_path: str, name: str) -> dict[str, Any]:
-        try:
-            dest = create_file(Path(parent_path), name)
-            return {"ok": True, "path": str(dest), "name": dest.name}
-        except Exception as exc:
-            return {"ok": False, "error": str(exc)}
+        return try_call(lambda: (lambda d: {"ok": True, "path": str(d), "name": d.name})(create_file(Path(parent_path), name)))
 
     def create_folder(self, parent_path: str, name: str) -> dict[str, Any]:
-        try:
-            dest = create_folder(Path(parent_path), name)
-            return {"ok": True, "path": str(dest), "name": dest.name}
-        except Exception as exc:
-            return {"ok": False, "error": str(exc)}
+        return try_call(lambda: (lambda d: {"ok": True, "path": str(d), "name": d.name})(create_folder(Path(parent_path), name)))
 
     def rename_entry(self, entry_path: str, new_name: str) -> dict[str, Any]:
-        try:
-            dest = rename_entry(Path(entry_path), new_name)
-            return {"ok": True, "path": str(dest), "name": dest.name}
-        except Exception as exc:
-            return {"ok": False, "error": str(exc)}
+        return try_call(lambda: (lambda d: {"ok": True, "path": str(d), "name": d.name})(rename_entry(Path(entry_path), new_name)))
 
     def delete_entry(self, entry_path: str) -> dict[str, Any]:
-        try:
-            delete_entry(Path(entry_path))
-            return {"ok": True}
-        except Exception as exc:
-            return {"ok": False, "error": str(exc)}
+        return try_call(lambda: (delete_entry(Path(entry_path)), {"ok": True})[1])
 
     # ------------------------------------------------------------------ HTML & Codegen
 
@@ -357,7 +290,7 @@ class ApiBridge:
         config_dict: dict[str, Any] | None = None,
         html_path: str | None = None,
     ) -> str:
-        cfg = _config_from_dict(config_dict, self._state.run_config)
+        cfg = config_from_dict(config_dict, self._state.run_config)
         return dsl_to_python_snippet(dsl_text, cfg, html_path=html_path)
 
     # ------------------------------------------------------------------ Visual DSL Builder
@@ -366,25 +299,16 @@ class ApiBridge:
         return get_step_catalog_json()
 
     def parse_dsl_to_ast(self, dsl_text: str) -> dict[str, Any]:
-        try:
-            return {"ok": True, "ast": parse_dsl_json(dsl_text)}
-        except Exception as exc:
-            return {"ok": False, "error": str(exc)}
+        return try_call(lambda: {"ok": True, "ast": parse_dsl_json(dsl_text)})
 
     def serialize_ast_to_dsl(self, doc_dict: dict[str, Any]) -> dict[str, Any]:
-        try:
-            return {"ok": True, "dsl": serialize_ast_json(doc_dict)}
-        except Exception as exc:
-            return {"ok": False, "error": str(exc)}
+        return try_call(lambda: {"ok": True, "dsl": serialize_ast_json(doc_dict)})
 
     def get_example_visual_ast(self) -> dict[str, Any]:
         return get_example_ast_json()
 
     def visual_ast_to_python(self, doc_dict: dict[str, Any]) -> dict[str, Any]:
-        try:
-            return {"ok": True, "code": ast_to_python(doc_dict)}
-        except Exception as exc:
-            return {"ok": False, "error": str(exc)}
+        return try_call(lambda: {"ok": True, "code": ast_to_python(doc_dict)})
 
     # ------------------------------------------------------------------ Pipeline Execution
 
@@ -395,7 +319,7 @@ class ApiBridge:
         html_text: str,
         config_dict: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        cfg = _config_from_dict(config_dict, self._state.run_config)
+        cfg = config_from_dict(config_dict, self._state.run_config)
         self._state.run_config = cfg
         with self._seq_lock:
             self._run_seq = max(self._run_seq, int(seq))
@@ -407,7 +331,7 @@ class ApiBridge:
                     return
             self.emit(
                 "pipeline:result",
-                {"seq": seq, "result": _engine_result_to_dict(result, compact=cfg.compact)},
+                {"seq": seq, "result": engine_result_to_dict(result, compact=cfg.compact)},
             )
 
         threading.Thread(target=worker, daemon=True).start()
@@ -419,9 +343,9 @@ class ApiBridge:
         html_text: str,
         config_dict: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        cfg = _config_from_dict(config_dict, self._state.run_config)
+        cfg = config_from_dict(config_dict, self._state.run_config)
         result = run_pipeline(dsl_text, html_text, cfg)
-        return _engine_result_to_dict(result, compact=cfg.compact)
+        return engine_result_to_dict(result, compact=cfg.compact)
 
     # ------------------------------------------------------------------ Batch Runner
 
@@ -459,7 +383,7 @@ class ApiBridge:
         if not files:
             return {"ok": False, "error": "No files matched the current glob/exclude filters."}
 
-        cfg = _config_from_dict(config_dict, self._state.run_config)
+        cfg = config_from_dict(config_dict, self._state.run_config)
         cancel_ev = threading.Event()
         self._batch_cancel = cancel_ev
         self._last_batch_results = []
@@ -471,7 +395,7 @@ class ApiBridge:
                     {
                         "done": done,
                         "total": total,
-                        "item": _batch_item_to_dict(item),
+                        "item": batch_item_to_dict(item),
                     },
                 )
 
@@ -557,10 +481,17 @@ class ApiBridge:
                 enabled=True,
                 capture_values_diff=True,
                 capture_dict_diff=True,
+                capture_slots_diff=True,
+                capture_node_summary=True,
                 capture_timings=True,
             )
             sess.run_dsl(dsl_text, html_text, scraper_name or "")
-            return {"ok": True, "text": json.dumps(sess.report(), indent=2, ensure_ascii=False)}
+            report = sess.report()
+            return {
+                "ok": True,
+                "report": report,
+                "text": json.dumps(report, indent=2, ensure_ascii=False),
+            }
         except Exception as exc:
             return {"ok": False, "error": str(exc)}
 
@@ -614,7 +545,7 @@ class ApiBridge:
         host: str = "",
         max_records: int = 100,
     ) -> dict[str, Any]:
-        cfg = _config_from_dict(config_dict, self._state.run_config)
+        cfg = config_from_dict(config_dict, self._state.run_config)
 
         def worker() -> None:
             try:
